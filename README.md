@@ -218,8 +218,11 @@ cp .env.example .env        # Windows: copy .env.example .env
 npm run dev                 # http://localhost:5173
 ```
 
-The frontend reads `VITE_API_URL` (defaults to
-`http://localhost:5959/api` if the file is missing).
+The frontend reads `VITE_API_URL`. Development defaults to
+`http://localhost:5959/api`; production defaults to the Render API at
+`https://ai-resume-analyzer-1-63gl.onrender.com/api`. The API base always
+includes the `/api` prefix, so the analyze request resolves to
+`POST /api/resume/analyze`.
 
 ## Environment variables
 
@@ -245,7 +248,11 @@ CLIENT_ORIGIN=http://localhost:5173
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `VITE_API_URL` | No | `http://localhost:5959/api` | Base URL of the API |
+| `VITE_API_URL` | No | `http://localhost:5959/api` (dev), `https://ai-resume-analyzer-1-63gl.onrender.com/api` (prod) | Base URL of the API; include `/api` |
+
+`frontend/.env.production` points production builds at the Render backend. The
+API client also adds `/api` automatically when a deployment sets `VITE_API_URL`
+to a bare host such as `https://ai-resume-analyzer-1-63gl.onrender.com`.
 
 ## API reference
 
@@ -427,8 +434,13 @@ The fallback chain also failed. Retry in a few seconds; if it persists, set
 The PDF is a scanned image. Upload a text-based PDF or run OCR first.
 
 **Frontend says it cannot reach the server**
-Start the backend on port `5959`, or set `VITE_API_URL` to the correct URL. When
-deploying, configure `CLIENT_ORIGIN` on the backend.
+Start the backend on port `5959`, or set `VITE_API_URL` to the correct URL
+(including `/api`). When deploying, configure `CLIENT_ORIGIN` on the backend.
+
+**`Route not found: POST /resume/analyze`**
+The request omitted the `/api` prefix. The frontend now normalizes the API base
+and calls `POST /api/resume/analyze`; make sure `VITE_API_URL` points at the
+Render service (with or without `/api`).
 
 **CORS error**
 Add the frontend origin to `CLIENT_ORIGIN` (comma-separated) and restart the API.

@@ -1,7 +1,22 @@
 import axios from "axios";
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "http://localhost:5959/api";
+const DEV_API_URL = "http://localhost:5959/api";
+const PROD_API_URL = "https://ai-resume-analyzer-1-63gl.onrender.com/api";
+
+/**
+ * The backend mounts every route under /api (for example
+ * POST /api/resume/analyze). Accept both a full API URL
+ * (https://host/api) and a bare service URL (https://host) so a missing
+ * "/api" in the deployment environment cannot cause a 404 route mismatch.
+ */
+const normalizeApiBaseUrl = (value) => {
+  const fallback = import.meta.env.PROD ? PROD_API_URL : DEV_API_URL;
+  const base = (value?.trim() || fallback).replace(/\/+$/, "");
+
+  return /\/api$/i.test(base) ? base : `${base}/api`;
+};
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
 
 const api = axios.create({
   baseURL: API_BASE_URL,
